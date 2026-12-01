@@ -1,0 +1,31 @@
+name: MCP Concurrency Surge Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:  #This allows you to run a manual test at any time by pressing a single button.
+
+jobs:
+  run-surge-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+        pip install pytest httpx fastapi uvicorn
+
+    - name: Run Concurrency Surge Test
+      run: |
+        python test_concurrency_surge.py
